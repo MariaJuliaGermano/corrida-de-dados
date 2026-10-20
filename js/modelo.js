@@ -12,7 +12,7 @@
 
 const CORES_JOGADORES = ['#D7263D', '#1B6CA8', '#2A9D4B', '#E07A00'];
 
-class Dado {
+class Dado {      /* sorteia um número de 1 a 6; */
   constructor(faces = 6) {
     this.faces = faces;
     this.ultimoValor = 1;
@@ -24,7 +24,7 @@ class Dado {
   }
 }
 
-class Carro {
+class Carro {           /* guarda a casa atual e se move sem sair da pista */
   constructor(cor) {
     this.cor = cor;
     this.casa = 0;
@@ -41,7 +41,7 @@ class Carro {
   }
 }
 
-class Jogador {
+class Jogador {    // em nome, um carro e o número de vitórias
   constructor(id, nome, cor) {
     this.id = id;
     this.nome = nome;
@@ -68,7 +68,7 @@ class Jogador {
   }
 }
 
-class Pista {
+class Pista {      // que define as 24 casas e onde ficam o turbo e o óleo
   constructor(totalCasas = 24) {
     this.totalCasas = totalCasas;
     this.especiais = new Map([
@@ -90,7 +90,7 @@ class Pista {
   }
 }
 
-class Jogo {
+class Jogo {     // controla tudo: os jogadores, de quem é a vez, a rodada e as jogadas
   constructor(nomes, totalCasas = 24) {
     if (!Array.isArray(nomes) || nomes.length < 2 || nomes.length > CORES_JOGADORES.length) {
       throw new Error('A corrida precisa de 2 a 4 pilotos.');
