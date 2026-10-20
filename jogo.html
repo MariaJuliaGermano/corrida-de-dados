@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Corrida de Dados | Pista</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/jogo.css">
+  <script src="js/modelo.js" defer></script>
+  <script src="js/jogo.js" defer></script>
+</head>
+<body class="pagina-jogo">
+  <header class="topo">
+    <div class="topo-conteudo">
+      <h1>Corrida de Dados</h1>
+      <nav class="topo-acoes" aria-label="Ações da partida">
+        <button type="button" id="btn-nova-corrida" class="botao botao-claro">Nova corrida</button>
+        <a href="index.html" id="link-trocar" class="botao botao-contorno-claro">Trocar pilotos</a>
+      </nav>
+    </div>
+    <div class="zebra"></div>
+  </header>
+
+  <main class="mesa">
+    <section class="cartao area-pista" aria-labelledby="titulo-pista">
+      <div class="cabecalho-secao">
+        <h2 id="titulo-pista">Pista</h2>
+        <p id="info-corrida" class="info-corrida"></p>
+      </div>
+      <div class="pista-rolagem">
+        <div id="pista" class="pista"></div>
+      </div>
+      <p class="legenda">
+        <span class="marca marca-turbo">+3</span> Turbo: avança 3 casas.
+        <span class="marca marca-oleo">−3</span> Óleo: volta 3 casas.
+        Tirou 6? Joga de novo.
+      </p>
+    </section>
+
+    <section class="controles" aria-label="Controles da jogada">
+      <div class="cartao painel-dado">
+        <p id="vez" class="vez-indicador"></p>
+        <div id="dado" class="dado" role="img" aria-label="Dado mostrando 1">
+          <span class="pip"></span><span class="pip"></span><span class="pip"></span>
+          <span class="pip"></span><span class="pip"></span><span class="pip"></span>
+          <span class="pip"></span><span class="pip"></span><span class="pip"></span>
+        </div>
+        <button type="button" id="btn-rolar" class="botao botao-rolar">Rolar dado</button>
+        <p class="dica">Atalho: barra de espaço</p>
+        <p id="mensagem" class="mensagem" aria-live="polite"></p>
+      </div>
+
+      <div class="cartao painel-eventos">
+        <h2>Últimos lances</h2>
+        <ul id="eventos" class="lista-eventos"></ul>
+      </div>
+    </section>
+
+    <aside class="painel">
+      <section class="cartao" aria-labelledby="titulo-placar">
+        <h2 id="titulo-placar">Placar</h2>
+        <div id="placar" class="placar"></div>
+      </section>
+
+      <section class="cartao" aria-labelledby="titulo-posicoes">
+        <h2 id="titulo-posicoes">Posições</h2>
+        <ol id="classificacao" class="classificacao"></ol>
+      </section>
+    </aside>
+
+    <section class="cartao historico" aria-labelledby="titulo-historico">
+      <div class="cabecalho-secao">
+        <h2 id="titulo-historico">Histórico de jogadas</h2>
+        <button type="button" id="btn-limpar-historico" class="botao botao-pequeno botao-contorno">Limpar histórico</button>
+      </div>
+      <div class="tabela-rolagem">
+        <table class="tabela-historico">
+          <thead>
+            <tr>
+              <th scope="col">Lance</th>
+              <th scope="col">Rodada</th>
+              <th scope="col">Piloto</th>
+              <th scope="col">Dado</th>
+              <th scope="col">Casas</th>
+              <th scope="col">Efeito</th>
+              <th scope="col"><span class="visualmente-oculto">Ações</span></th>
+            </tr>
+          </thead>
+          <tbody id="corpo-historico"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="dialogo-vitoria" class="dialogo-vitoria" aria-labelledby="titulo-vitoria">
+    <div class="dialogo-bandeira"></div>
+    <div class="dialogo-corpo">
+      <h2 id="titulo-vitoria"></h2>
+      <p id="texto-vitoria"></p>
+      <div class="dialogo-acoes">
+        <button type="button" id="btn-revanche" class="botao">Correr de novo</button>
+        <button type="button" id="btn-fechar-dialogo" class="botao botao-contorno">Ver a pista</button>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>

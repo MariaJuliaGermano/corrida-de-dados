@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Corrida de Dados</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/inicio.css">
+  <script src="js/inicio.js" defer></script>
+</head>
+<body class="pagina-inicio">
+  <header class="capa">
+    <div class="capa-conteudo">
+      <h1>Corrida de Dados</h1>
+      <p>De 2 a 4 pilotos dividem a mesma tela. Cada um rola o dado na sua vez, e o primeiro carro a cruzar a casa 24 vence a corrida.</p>
+    </div>
+    <div class="capa-asfalto" aria-hidden="true">
+      <div class="linha-central"></div>
+      <div class="carro-figura carro-capa">
+        <span class="cabine"></span>
+        <span class="lataria"></span>
+        <span class="roda roda-tras"></span>
+        <span class="roda roda-frente"></span>
+      </div>
+    </div>
+    <div class="zebra"></div>
+  </header>
+
+  <main class="conteudo">
+    <section class="cartao configuracao" aria-labelledby="titulo-config">
+      <h2 id="titulo-config">Monte o grid de largada</h2>
+
+      <form id="form-config" novalidate>
+        <fieldset class="grupo-quantidade">
+          <legend>Quantos pilotos?</legend>
+          <div class="seletor">
+            <input type="radio" id="qtd-2" name="quantidade" value="2" checked>
+            <label for="qtd-2">2</label>
+            <input type="radio" id="qtd-3" name="quantidade" value="3">
+            <label for="qtd-3">3</label>
+            <input type="radio" id="qtd-4" name="quantidade" value="4">
+            <label for="qtd-4">4</label>
+          </div>
+        </fieldset>
+
+        <fieldset class="grupo-pilotos">
+          <legend>Nomes dos pilotos</legend>
+
+          <div class="campo-piloto">
+            <label for="piloto-1"><span class="amostra-cor cor-1"></span>Piloto 1</label>
+            <input type="text" id="piloto-1" maxlength="15" autocomplete="off" placeholder="Ex.: Ana">
+          </div>
+
+          <div class="campo-piloto">
+            <label for="piloto-2"><span class="amostra-cor cor-2"></span>Piloto 2</label>
+            <input type="text" id="piloto-2" maxlength="15" autocomplete="off" placeholder="Ex.: Bruno">
+          </div>
+
+          <div class="campo-piloto">
+            <label for="piloto-3"><span class="amostra-cor cor-3"></span>Piloto 3</label>
+            <input type="text" id="piloto-3" maxlength="15" autocomplete="off" placeholder="Ex.: Carla">
+          </div>
+
+          <div class="campo-piloto">
+            <label for="piloto-4"><span class="amostra-cor cor-4"></span>Piloto 4</label>
+            <input type="text" id="piloto-4" maxlength="15" autocomplete="off" placeholder="Ex.: Davi">
+          </div>
+        </fieldset>
+
+        <p id="erro-config" class="erro" role="alert"></p>
+
+        <button type="submit" class="botao botao-largada">Iniciar corrida</button>
+      </form>
+    </section>
+
+    <aside class="cartao regras" aria-labelledby="titulo-regras">
+      <h2 id="titulo-regras">Como jogar</h2>
+      <ul>
+        <li>Na sua vez, clique em <strong>Rolar dado</strong> ou aperte a barra de espaço.</li>
+        <li>O carro anda o número de casas tirado no dado.</li>
+        <li><span class="marca marca-turbo">+3</span> Casa de turbo: avança mais 3 casas.</li>
+        <li><span class="marca marca-oleo">−3</span> Mancha de óleo: volta 3 casas.</li>
+        <li>Tirou 6? Joga de novo.</li>
+        <li>Quem cruzar a chegada primeiro ganha 1 vitória no placar. A corrida seguinte começa com outro piloto.</li>
+      </ul>
+    </aside>
+  </main>
+
+  <footer class="rodape">
+    <p>Projeto da Unidade 1. Jogo local para vários jogadores na mesma tela.</p>
+  </footer>
+</body>
+</html>

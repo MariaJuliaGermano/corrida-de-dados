@@ -1,0 +1,229 @@
+/* ==========================================================
+   Corrida de Dados - página inicial
+   ========================================================== */
+
+.pagina-inicio {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+}
+
+/* ---------- Capa ---------- */
+.capa {
+  background-color: var(--asfalto);
+  color: #FFFFFF;
+}
+
+.capa-conteudo {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 3rem 1.5rem 1rem;
+}
+
+.capa h1 {
+  font-size: clamp(2.6rem, 8vw, 5.2rem);
+  margin-bottom: 0.25em;
+}
+
+.capa p {
+  max-width: 48ch;
+  font-size: 1.1rem;
+  color: #D5DAE0;
+}
+
+/* Trecho de pista onde o carro atravessa uma vez ao abrir a página */
+.capa-asfalto {
+  position: relative;
+  height: 72px;
+  overflow: hidden;
+}
+
+.linha-central {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 4px;
+  background: repeating-linear-gradient(90deg, #F2F2EC 0 36px, transparent 36px 72px);
+}
+
+.carro-capa {
+  --cor-carro: var(--amarelo);
+  position: absolute;
+  top: 12px;
+  left: -80px;
+  transform: scale(1.6);
+  animation: atravessar 2.4s cubic-bezier(0.5, 0, 0.3, 1) 0.3s forwards;
+}
+
+@keyframes atravessar {
+  from {
+    left: -80px;
+  }
+  to {
+    left: calc(100% - 120px);
+  }
+}
+
+/* ---------- Conteúdo ---------- */
+.conteudo {
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 3rem;
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0 0 1.4rem;
+}
+
+legend {
+  font-weight: 700;
+  margin-bottom: 0.6rem;
+}
+
+/* Seletor de quantidade (radios com aparência de botões) */
+.seletor {
+  position: relative;
+  display: inline-flex;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 2px var(--asfalto);
+  overflow: hidden;
+}
+
+.seletor input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.seletor label {
+  min-width: 3.2rem;
+  padding: 0.5rem 1rem;
+  font-family: var(--fonte-titulo);
+  font-style: italic;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.seletor input:checked + label {
+  background-color: var(--asfalto);
+  color: #FFFFFF;
+}
+
+.seletor input:focus-visible + label {
+  outline: 3px solid var(--amarelo);
+  outline-offset: -3px;
+}
+
+/* Campos de nome */
+.grupo-pilotos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem 1rem;
+}
+
+.grupo-pilotos legend {
+  grid-column: 1 / -1;
+}
+
+.campo-piloto {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.campo-piloto.oculto {
+  display: none;
+}
+
+.campo-piloto label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.campo-piloto input {
+  font: inherit;
+  padding: 0.6rem 0.75rem;
+  border: 2px solid #B9C3BD;
+  border-radius: 8px;
+  background-color: #FFFFFF;
+  transition: border-color 0.2s ease;
+}
+
+.campo-piloto input:focus {
+  border-color: var(--asfalto);
+  outline: none;
+}
+
+.campo-piloto input.invalido {
+  border-color: var(--erro);
+  background-color: #FDF0EF;
+}
+
+.amostra-cor {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+}
+
+.cor-1 { background-color: var(--cor-p1); }
+.cor-2 { background-color: var(--cor-p2); }
+.cor-3 { background-color: var(--cor-p3); }
+.cor-4 { background-color: var(--cor-p4); }
+
+.erro {
+  min-height: 1.5em;
+  color: var(--erro);
+  font-weight: 700;
+}
+
+.botao-largada {
+  width: 100%;
+  font-size: 1.15rem;
+  padding: 0.85em 1.25em;
+  background-color: var(--zebra);
+  box-shadow: 0 4px 0 #8E1520;
+}
+
+.botao-largada:active {
+  box-shadow: 0 1px 0 #8E1520;
+}
+
+/* Regras */
+.regras ul {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.regras li {
+  margin-bottom: 0.6rem;
+}
+
+/* ---------- Rodapé ---------- */
+.rodape {
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--texto-suave);
+  padding: 1rem 1.5rem 2rem;
+}
+
+/* ---------- Telas menores ---------- */
+@media (max-width: 760px) {
+  .conteudo {
+    grid-template-columns: 1fr;
+  }
+
+  .grupo-pilotos {
+    grid-template-columns: 1fr;
+  }
+}
