@@ -137,8 +137,8 @@ corrida-de-dados/   (github.com/MariaJuliaGermano/corrida-de-dados)
 | Evento | Dados | Quem pode |
 |---|---|---|
 | `sala:criar` | `{ nome }` → devolve `{ codigo, jogadorId, token }` | qualquer pessoa |
-| `sala:entrar` | `{ codigo, nome }` → devolve `{ jogadorId, token }` | sala em lobby, com menos de 4 jogadores, nome único |
-| `sala:reconectar` | `{ codigo, token }` | dono do token |
+| `sala:entrar` | `{ codigo, nome }` → devolve `{ codigo, jogadorId, token }` | sala em lobby, com menos de 4 jogadores, nome único |
+| `sala:reconectar` | `{ codigo, token }` → devolve `{ codigo, jogadorId, nome }` e, só para esse socket, `sala:atualizada` + `jogo:estado` | dono do token (usado ao abrir `/sala/:codigo`, ao recarregar e quando a conexão volta) |
 | `sala:iniciar` | — | anfitrião, com 2 ou mais jogadores |
 | `jogo:rolar` | — (o servidor identifica pelo socket) | jogador da vez, fora do bloqueio |
 | `jogo:novaCorrida` | — | anfitrião |
@@ -148,10 +148,11 @@ corrida-de-dados/   (github.com/MariaJuliaGermano/corrida-de-dados)
 
 | Evento | Dados |
 |---|---|
-| `sala:atualizada` | jogadores, anfitrião, status |
-| `jogo:estado` | estado completo (início, reconexão, nova corrida) |
-| `jogo:jogada` | `{ jogada, estado }` |
-| `jogo:aviso` | mensagens como "Bruno desconectou, vez pulada" |
+| `sala:atualizada` | `{ codigo, status, anfitriao, pausada, jogadores: [{ id, nome, cor, online, saiu }] }` (nunca inclui tokens) |
+| `jogo:estado` | estado completo (início, reconexão, nova corrida, vez pulada): `corrida, rodada, lances, vez, largou, encerrada, vencedor, pausada, pista, jogadores, classificacao, historico` |
+| `jogo:jogada` | `{ jogada, estado }`. A `jogada` traz `animacao: { dadoMs, passoMs, efeitoMs }`, os mesmos tempos que o servidor usa no `bloqueadoAte` |
+| `jogo:aviso` | `{ mensagem }`, como "Bruno desconectou" ou "Bruno está fora. Vez pulada." |
+| `sala:substituida` | `{ mensagem }`, só para o socket antigo quando o mesmo token reconecta em outra aba ou computador |
 
 ---
 
