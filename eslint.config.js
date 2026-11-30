@@ -90,8 +90,9 @@ export default [
       sourceType: 'module',
       parserOptions: { ecmaFeatures: { jsx: true } },
       // Sem globals.browser de propósito: o cliente não deve depender da API do navegador.
+      // sessionStorage é a API de armazenamento (não é DOM): guarda o token da sala por aba (decisão D6).
       globals: { ...globals.es2024, console: 'readonly', setTimeout: 'readonly', clearTimeout: 'readonly',
-        setInterval: 'readonly', clearInterval: 'readonly' },
+        setInterval: 'readonly', clearInterval: 'readonly', sessionStorage: 'readonly' },
     },
     settings: { react: { version: 'detect' } },
     rules: {
