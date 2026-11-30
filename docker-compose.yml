@@ -1,0 +1,17 @@
+# Só para rodar localmente a mesma imagem do deploy.
+# A produção usa infra/ (Maria Julia).
+#   docker compose up --build
+#   http://localhost:3000
+services:
+  app:
+    build:
+      context: .
+      args:
+        APP_VERSION: local
+    image: corrida:local
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      LOG_LEVEL: debug
+    stop_grace_period: 12s

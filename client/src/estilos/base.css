@@ -1,0 +1,214 @@
+/* ==========================================================
+   Corrida de Dados - estilos compartilhados pelas duas páginas
+   ========================================================== */
+
+:root {
+  --fundo: #DCE6DF;
+  --superficie: #F8FAF7;
+  --texto: #1E2328;
+  --texto-suave: #55606B;
+  --asfalto: #353A42;
+  --asfalto-escuro: #23272D;
+  --zebra: #C8202F;
+  --amarelo: #FFC93C;
+  --oleo: #6B57A8;
+  --erro: #B3261E;
+
+  --cor-p1: #D7263D;
+  --cor-p2: #1B6CA8;
+  --cor-p3: #2A9D4B;
+  --cor-p4: #E07A00;
+
+  --raio: 12px;
+  --sombra: 0 4px 0 rgba(30, 35, 40, 0.16);
+
+  --fonte-titulo: "Arial Black", "Segoe UI Black", "Helvetica Neue", Arial, sans-serif;
+  --fonte-texto: "Trebuchet MS", "Segoe UI", Tahoma, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--fonte-texto);
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--texto);
+  background-color: var(--fundo);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--fonte-titulo);
+  font-style: italic;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  margin: 0 0 0.6em;
+}
+
+h2 {
+  font-size: 1.25rem;
+}
+
+p {
+  margin: 0 0 0.8em;
+}
+
+/* Faixa listrada como a zebra das curvas de um autódromo */
+.zebra {
+  height: 12px;
+  background: repeating-linear-gradient(90deg, var(--zebra) 0 28px, #FFFFFF 28px 56px);
+}
+
+.cartao {
+  background-color: var(--superficie);
+  border-radius: var(--raio);
+  padding: 1.25rem 1.4rem;
+  box-shadow: var(--sombra);
+}
+
+/* ---------- Botões ---------- */
+.botao {
+  display: inline-block;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  text-align: center;
+  color: #FFFFFF;
+  background-color: var(--asfalto);
+  border: 0;
+  border-radius: 8px;
+  padding: 0.7em 1.25em;
+  cursor: pointer;
+  box-shadow: 0 4px 0 var(--asfalto-escuro);
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.3s ease;
+}
+
+.botao:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--asfalto-escuro);
+}
+
+.botao:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.botao-contorno {
+  color: var(--asfalto);
+  background-color: transparent;
+  box-shadow: inset 0 0 0 2px var(--asfalto);
+}
+
+.botao-contorno:active {
+  box-shadow: inset 0 0 0 2px var(--asfalto);
+}
+
+.botao-pequeno {
+  font-size: 0.85rem;
+  padding: 0.45em 0.9em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--amarelo);
+  outline-offset: 3px;
+}
+
+.visualmente-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- Marcas de casas especiais ---------- */
+.marca {
+  display: inline-block;
+  min-width: 2.2em;
+  padding: 0.05em 0.4em;
+  margin-right: 0.3em;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 0.85em;
+  text-align: center;
+}
+
+.marca-turbo {
+  background-color: var(--amarelo);
+  color: var(--texto);
+}
+
+.marca-oleo {
+  background-color: var(--oleo);
+  color: #FFFFFF;
+}
+
+/* ---------- Figura do carro (feita só com CSS) ---------- */
+.carro-figura {
+  --cor-carro: var(--cor-p1);
+  position: relative;
+  width: 40px;
+  height: 22px;
+}
+
+.carro-figura span {
+  position: absolute;
+  display: block;
+}
+
+.carro-figura .cabine {
+  left: 11px;
+  top: 0;
+  width: 15px;
+  height: 10px;
+  background-color: #CFE6F5;
+  border: 2px solid var(--cor-carro);
+  border-bottom: 0;
+  border-radius: 5px 7px 0 0;
+}
+
+.carro-figura .lataria {
+  left: 0;
+  right: 0;
+  top: 8px;
+  bottom: 4px;
+  background-color: var(--cor-carro);
+  border-radius: 4px 12px 6px 4px;
+}
+
+.carro-figura .roda {
+  bottom: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: #15171B;
+  border: 2px solid #9AA1AA;
+}
+
+.carro-figura .roda-tras {
+  left: 5px;
+}
+
+.carro-figura .roda-frente {
+  right: 5px;
+}
+
+/* ---------- Movimento reduzido ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

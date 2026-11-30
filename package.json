@@ -1,0 +1,29 @@
+{
+  "name": "corrida-de-dados",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Corrida de Dados Online: jogo de corrida por turnos para 2 a 4 jogadores em computadores diferentes.",
+  "type": "module",
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n server,client -c blue,magenta \"npm run dev -w server\" \"npm run dev -w client\"",
+    "build": "npm run build -w client",
+    "start": "npm start -w server",
+    "test": "npm test -w server",
+    "lint": "eslint . && sh scripts/verificar-sem-dom.sh"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.30.0",
+    "concurrently": "^9.2.0",
+    "eslint": "^9.30.0",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "globals": "^16.3.0"
+  }
+}
