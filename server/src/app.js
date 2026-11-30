@@ -13,6 +13,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { Server } from 'socket.io';
+import { GerenciadorSalas } from './salas/GerenciadorSalas.js';
+import { registrarEventos } from './socket/eventos.js';
 
 const PASTA_ATUAL = path.dirname(fileURLToPath(import.meta.url));
 export const PASTA_DIST_PADRAO = path.resolve(PASTA_ATUAL, '../../client/dist');
@@ -31,9 +33,17 @@ function ehRotaDoServidor(caminho) {
  * @param {object} opcoes.config      resultado de carregarConfig()
  * @param {object} opcoes.logger      resultado de criarLogger()
  * @param {string} [opcoes.pastaDist] onde está o build do cliente
- * @param {() => number} [opcoes.contarSalas] usado pelo /healthz (o GerenciadorSalas entra na etapa 2)
+ * @param {() => number} [opcoes.contarSalas] usado pelo /healthz (padrão: salas do gerenciador)
+ * @param {object} [opcoes.opcoesSala] repassadas para cada Sala (os testes injetam dado e tempos)
  */
-export function criarServidor({ config, logger, pastaDist = PASTA_DIST_PADRAO, contarSalas = () => 0 }) {
+export function criarServidor({ config, logger, pastaDist = PASTA_DIST_PADRAO, contarSalas, opcoesSala = {} }) {
+  const gerenciador = new GerenciadorSalas({
+    maxSalas: config.maxSalas,
+    tempoLimpezaSalaMs: config.tempoLimpezaSalaMs,
+    opcoesSala: { tempoDesconexaoMs: config.tempoDesconexaoMs, ...opcoesSala },
+  });
+  const contar = contarSalas ?? (() => gerenciador.contar());
+
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
@@ -44,7 +54,7 @@ export function criarServidor({ config, logger, pastaDist = PASTA_DIST_PADRAO, c
       status: 'ok',
       versao: config.appVersion,
       uptime: Math.round(process.uptime()),
-      salas: contarSalas(),
+      salas: contar(),
     });
   });
 
@@ -97,12 +107,7 @@ export function criarServidor({ config, logger, pastaDist = PASTA_DIST_PADRAO, c
     cors: config.corsOrigin.length > 0 ? { origin: config.corsOrigin } : undefined,
   });
 
-  io.on('connection', (socket) => {
-    logger.debug('socket_conectado', { socketId: socket.id, transporte: socket.conn.transport.name });
-    socket.on('disconnect', (motivo) => {
-      logger.debug('socket_desconectado', { socketId: socket.id, motivo });
-    });
-  });
+  registrarEventos({ io, gerenciador, logger });
 
   function iniciar() {
     return new Promise((resolve, reject) => {
@@ -134,6 +139,7 @@ export function criarServidor({ config, logger, pastaDist = PASTA_DIST_PADRAO, c
       // Dá um instante para o aviso chegar. Depois, io.close() desconecta
       // os sockets e fecha o servidor HTTP junto.
       setTimeout(() => {
+        gerenciador.encerrar();
         io.close(() => {
           clearTimeout(limite);
           resolve();
@@ -144,5 +150,5 @@ export function criarServidor({ config, logger, pastaDist = PASTA_DIST_PADRAO, c
     return encerramento;
   }
 
-  return { app, httpServer, io, iniciar, encerrar };
+  return { app, httpServer, io, gerenciador, iniciar, encerrar };
 }
