@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verificar:
+    name: Lint, testes e build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Regra "sem DOM" (grep)
+        run: sh scripts/verificar-sem-dom.sh
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Testes do servidor
+        run: npm test
+
+      - name: Build do cliente
+        run: npm run build
+
+  imagem:
+    name: Docker build + /healthz
+    runs-on: ubuntu-latest
+    needs: verificar
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build da imagem (sem push)
+        run: docker build --build-arg APP_VERSION=${{ github.sha }} -t corrida:ci .
+
+      - name: Tamanho da imagem (< 200 MB)
+        run: |
+          TAMANHO=$(docker image inspect corrida:ci --format '{{.Size}}')
+          echo "Imagem: $((TAMANHO / 1024 / 1024)) MB"
+          test "$TAMANHO" -lt 209715200
+
+      - name: Sobe o container e testa /healthz, SPA e encerramento
+        run: |
+          cp .env.example .env
+          docker run -d --name corrida -p 3000:3000 --env-file .env -e NODE_ENV=production corrida:ci
+          for i in $(seq 1 20); do
+            curl -fsS http://localhost:3000/healthz && break
+            sleep 1
+          done
+          echo
+          curl -fsS http://localhost:3000/healthz | grep -q '"status":"ok"'
+          curl -fsS http://localhost:3000/healthz | grep -q '"versao":"${{ github.sha }}"'
+          curl -fsS http://localhost:3000/sala/ABCD | grep -q 'id="raiz"'
+          curl -fsS "http://localhost:3000/socket.io/?EIO=4&transport=polling" | grep -q '"sid"'
+          test "$(docker inspect corrida --format '{{.Config.User}}')" = "node"
+          INICIO=$(date +%s)
+          docker stop -t 15 corrida
+          DURACAO=$(( $(date +%s) - INICIO ))
+          echo "Encerrou em ${DURACAO}s"
+          test "$DURACAO" -lt 10
+          docker logs corrida 2>&1 | tee logs.txt
+          grep -q '"evento":"encerrado"' logs.txt

@@ -1,0 +1,24 @@
+# Nada disso entra na imagem
+**/node_modules
+**/dist
+**/coverage
+**/test
+**/*.test.js
+.git
+.github
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+.vscode
+.idea
+u1
+docs
+infra
+scripts
+Dockerfile
+.dockerignore
+docker-compose*.yml
+README.md
+CLAUDE.md

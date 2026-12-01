@@ -1,0 +1,275 @@
+/* ==========================================================
+   Corrida de Dados - ajustes da versão React
+   ----------------------------------------------------------
+   base.css, inicio.css e jogo.css vêm da U1 sem mudanças.
+   Na U1 a classe da página ficava no <body>; no React ela fica
+   na div raiz de cada página, então essa div ocupa a tela toda.
+   ========================================================== */
+
+.pagina-inicio,
+.pagina-jogo {
+  min-height: 100vh;
+}
+
+/* A div raiz recebe foco para o atalho da barra de espaço; sem contorno. */
+.pagina-jogo:focus {
+  outline: none;
+}
+
+.conteudo-unico {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 640px;
+}
+
+.conteudo-sala {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+/* ---------- Indicador de conexão com o servidor ---------- */
+.status-conexao {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.4rem 0 0;
+  font-size: 0.9rem;
+  color: var(--texto-suave);
+}
+
+.status-luz {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: var(--texto-suave);
+  transition: background-color 0.3s ease;
+}
+
+.status-conectado .status-luz {
+  background-color: var(--cor-p3);
+}
+
+.status-conectando .status-luz {
+  background-color: var(--amarelo);
+  animation: piscar 1s ease-in-out infinite alternate;
+}
+
+.status-desconectado .status-luz {
+  background-color: var(--erro);
+}
+
+@keyframes piscar {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.3;
+  }
+}
+
+/* ---------- Página inicial: criar ou entrar ---------- */
+.formulario-sala {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.separador {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.25rem 0;
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+
+.separador::before,
+.separador::after {
+  content: "";
+  flex: 1;
+  border-top: 2px dashed #B9C3BD;
+}
+
+.linha-codigo {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.linha-codigo .campo-piloto {
+  flex: 1;
+}
+
+.campo-piloto input.campo-codigo {
+  font-family: var(--fonte-titulo);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+.formulario-sala .erro {
+  margin: 0;
+}
+
+/* ---------- Topo da sala ---------- */
+.codigo-topo {
+  padding: 0.35em 0.8em;
+  border: 2px dashed rgba(255, 255, 255, 0.5);
+  border-radius: 8px;
+  font-family: var(--fonte-titulo);
+  letter-spacing: 0.12em;
+}
+
+/* ---------- Lobby ---------- */
+.lobby .cartao {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.codigo-grande {
+  margin: 0.5rem 0 1.25rem;
+  padding: 0.6rem;
+  text-align: center;
+  font-family: var(--fonte-titulo);
+  font-size: clamp(2.4rem, 8vw, 3.6rem);
+  letter-spacing: 0.35em;
+  color: var(--asfalto);
+  background-color: #FFFFFF;
+  border: 3px dashed var(--zebra);
+  border-radius: var(--raio);
+}
+
+.lista-lobby {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.lista-lobby li {
+  --cor-carro: var(--texto-suave);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.65rem 0.8rem;
+  background-color: #FFFFFF;
+  border-left: 8px solid var(--cor-carro);
+  border-radius: 8px;
+  font-weight: 700;
+}
+
+.lista-lobby li.vaga-livre {
+  border: 2px dashed #B9C3BD;
+  color: var(--texto-suave);
+  font-weight: 400;
+  background-color: transparent;
+}
+
+.lista-lobby li.offline,
+.cartao-jogador.offline,
+.faixa.offline .faixa-nome {
+  opacity: 0.55;
+}
+
+.lista-lobby .nome {
+  flex: 1;
+}
+
+.etiqueta {
+  padding: 0.15em 0.6em;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--asfalto);
+  background-color: var(--amarelo);
+}
+
+.etiqueta-offline {
+  color: #FFFFFF;
+  background-color: var(--texto-suave);
+}
+
+.etiqueta-eu {
+  font-weight: 400;
+  color: var(--texto-suave);
+}
+
+.dica-lobby {
+  font-weight: 700;
+}
+
+/* ---------- Partida pausada ---------- */
+.faixa-pausa {
+  max-width: 1240px;
+  margin: 1rem auto 0;
+  padding: 0.75rem 1rem;
+  border-radius: var(--raio);
+  background-color: var(--amarelo);
+  color: var(--asfalto);
+  font-weight: 700;
+  text-align: center;
+}
+
+/* ---------- Diálogos (sem <dialog>.showModal) ---------- */
+.dialogo-fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background-color: rgba(30, 35, 40, 0.65);
+}
+
+.dialogo-fundo .dialogo-vitoria {
+  background-color: #FFFFFF;
+  color: var(--texto);
+}
+
+.dialogo-corpo .titulo-confirmacao {
+  font-size: 1.5rem;
+  color: var(--asfalto);
+}
+
+/* ---------- Avisos do servidor ---------- */
+.avisos {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: min(360px, calc(100% - 2rem));
+}
+
+.aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.7rem 0.9rem;
+  border-left: 6px solid var(--amarelo);
+  border-radius: 8px;
+  background-color: var(--asfalto);
+  color: #FFFFFF;
+  box-shadow: var(--sombra);
+  animation: entrar 0.25s ease-out;
+}
+
+.aviso span {
+  flex: 1;
+}
+
+.aviso-erro {
+  border-left-color: var(--zebra);
+}
+
+.aviso-fechar {
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
