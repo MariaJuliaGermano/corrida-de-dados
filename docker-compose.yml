@@ -1,7 +1,8 @@
-# Só para rodar localmente a mesma imagem do deploy.
-# A produção usa infra/ (Maria Julia).
+# Só para rodar localmente. A produção usa infra/ (Maria Julia).
 #   docker compose up --build
-#   http://localhost:3000
+#   Node:  http://localhost:3000
+#   Java:  http://localhost:8080/healthz  e Socket.IO em http://localhost:9092
+#   Front em outra máquina/porta: $env:CORS_ORIGIN="http://<IP>:5173,http://localhost:5173" antes do up
 services:
   app:
     build:
@@ -14,4 +15,22 @@ services:
     environment:
       NODE_ENV: production
       LOG_LEVEL: debug
+      CORS_ORIGIN: ${CORS_ORIGIN:-}
+    stop_grace_period: 12s
+
+  java:
+    build:
+      context: ./server-java
+      args:
+        APP_VERSION: local
+    image: corrida-java:local
+    ports:
+      - "8080:8080"
+      - "9092:9092"
+    environment:
+      LOG_LEVEL: debug
+      PORT: "8080"
+      PORT_SOCKET: "9092"
+      HOST: 0.0.0.0
+      CORS_ORIGIN: ${CORS_ORIGIN:-}
     stop_grace_period: 12s

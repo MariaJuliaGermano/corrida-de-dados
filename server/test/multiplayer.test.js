@@ -9,11 +9,23 @@ import { criarServidor } from '../src/app.js';
 import { Dado, sequencia } from '../src/modelo/index.js';
 import { loggerMudo, TEMPOS_ZERO } from './auxiliares.js';
 
+// Sem URL_BACKEND, a suíte sobe o Node como antes.
+// Com URL_BACKEND, fala com um servidor já no ar (Node :3000 ou Java :9092).
+// eslint-disable-next-line no-restricted-properties
+const urlExterna = (process.env.URL_BACKEND || '').replace(/\/$/, '');
+// eslint-disable-next-line no-restricted-properties
+const urlHealthz = (process.env.URL_HEALTHZ || '').replace(/\/$/, '');
+const externo = urlExterna !== '';
+
 let servidor;
 let base;
 const clientes = [];
 
 before(async () => {
+  if (externo) {
+    base = urlExterna;
+    return;
+  }
   const config = carregarConfig({ PORT: '0', HOST: '127.0.0.1', TEMPO_DESCONEXAO_MS: '1000' });
   servidor = criarServidor({
     config,
@@ -28,7 +40,9 @@ before(async () => {
 
 after(async () => {
   clientes.forEach((cliente) => cliente.close());
-  await servidor.encerrar();
+  if (servidor) {
+    await servidor.encerrar();
+  }
 });
 
 async function novoCliente() {
@@ -44,11 +58,34 @@ async function novoCliente() {
   return cliente;
 }
 
-const pedir = (cliente, evento, dados) => cliente.timeout(2000).emitWithAck(evento, dados);
+const pedir = (cliente, evento, dados) => cliente.timeout(externo ? 5000 : 2000).emitWithAck(evento, dados);
+
+function msAnimacao(jogada) {
+  const anim = jogada.animacao ?? {};
+  const dadoMs = anim.dadoMs ?? 600;
+  const passoMs = anim.passoMs ?? 170;
+  const efeitoMs = anim.efeitoMs ?? 400;
+  // A folga (250 ms) entra no bloqueadoAte e não vem na jogada.
+  // Tempos zerados no teste interno também zeram a folga.
+  const folgaMs = dadoMs === 0 && passoMs === 0 && efeitoMs === 0 ? 0 : 250;
+  const passosDado = Math.abs(jogada.casaAposDado - jogada.casaInicial);
+  const passosEfeito = Math.abs(jogada.casaFinal - jogada.casaAposDado);
+  const efeito = jogada.efeito ? efeitoMs + passosEfeito * passoMs : 0;
+  return dadoMs + passosDado * passoMs + efeito + folgaMs;
+}
+
+function esperarFimDaAnimacao(jogada) {
+  const ms = msAnimacao(jogada);
+  if (ms <= 0) {
+    return Promise.resolve();
+  }
+  return new Promise((resolve) => setTimeout(resolve, ms + 50));
+}
 
 function esperarEvento(cliente, evento, filtro = () => true) {
+  const timeoutMs = externo ? 30000 : 2000;
   return new Promise((resolve, reject) => {
-    const limite = setTimeout(() => reject(new Error(`timeout esperando ${evento}`)), 2000);
+    const limite = setTimeout(() => reject(new Error(`timeout esperando ${evento}`)), timeoutMs);
     const ouvir = (dados) => {
       if (filtro(dados)) {
         clearTimeout(limite);
@@ -70,7 +107,7 @@ async function montarSala() {
   return { ana, bruno, codigo: criada.codigo, sessaoAna: criada, sessaoBruno: entrou };
 }
 
-test('dois clientes criam/entram na sala e jogam uma corrida completa', async () => {
+test('dois clientes criam/entram na sala e jogam uma corrida completa', { timeout: 180_000 }, async () => {
   const { ana, bruno, codigo, sessaoAna, sessaoBruno } = await montarSala();
   assert.match(codigo, /^[A-Z]{4}$/);
 
@@ -98,8 +135,13 @@ test('dois clientes criam/entram na sala e jogam uma corrida completa', async ()
     const daVez = porId[estado.vez];
     const outro = daVez === ana ? bruno : ana;
 
-    // Quem não é da vez é recusado pelo servidor.
-    const recusada = await pedir(outro, 'jogo:rolar');
+    // Quem não é da vez é recusado pelo servidor. Contra um backend externo, a trava
+    // da animação anterior pode ainda estar ativa por alguns ms: espera ela acabar.
+    let recusada = await pedir(outro, 'jogo:rolar');
+    for (let tentativa = 0; tentativa < 50 && /Aguarde a jogada anterior/.test(recusada.erro ?? ''); tentativa++) {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      recusada = await pedir(outro, 'jogo:rolar');
+    }
     assert.equal(recusada.ok, false);
     assert.match(recusada.erro, /Não é a sua vez/);
 
@@ -107,6 +149,7 @@ test('dois clientes criam/entram na sala e jogam uma corrida completa', async ()
     const resposta = await pedir(daVez, 'jogo:rolar');
     assert.equal(resposta.ok, true, resposta.erro);
     ({ jogada: ultima, estado } = await chegouNoOutro);
+    await esperarFimDaAnimacao(ultima);
   }
 
   assert.equal(estado.encerrada, true);
@@ -147,7 +190,7 @@ test('reconexão com token devolve o estado completo; token falso é recusado', 
   assert.equal(lixo.ok, false);
 });
 
-test('quem cai na sua vez é pulado depois do tempo de espera', async () => {
+test('quem cai na sua vez é pulado depois do tempo de espera', { timeout: 45_000 }, async () => {
   const ana = await novoCliente();
   const bruno = await novoCliente();
   const carla = await novoCliente();
@@ -183,8 +226,39 @@ test('sair da sala no lobby libera a vaga e passa o anfitrião', async () => {
   assert.equal(resumo.anfitriao, sessaoBruno.jogadorId);
 });
 
+async function lerHealthz() {
+  const candidatos = [];
+  if (urlHealthz) {
+    candidatos.push(urlHealthz);
+  }
+  candidatos.push(base);
+  try {
+    const url = new URL(base);
+    if (url.port === '9092') {
+      url.port = '8080';
+      candidatos.push(url.origin);
+    }
+  } catch {
+    // base inválida: o fetch abaixo explica o erro
+  }
+  const vistos = [...new Set(candidatos.map((origem) => origem.replace(/\/$/, '')))];
+  let ultimoErro = new Error('não foi possível ler /healthz');
+  for (const origem of vistos) {
+    try {
+      const resposta = await fetch(`${origem}/healthz`, { signal: AbortSignal.timeout(3000) });
+      if (resposta.ok) {
+        return resposta;
+      }
+      ultimoErro = new Error(`healthz ${origem} respondeu ${resposta.status}`);
+    } catch (erro) {
+      ultimoErro = erro;
+    }
+  }
+  throw ultimoErro;
+}
+
 test('/healthz conta as salas abertas', async () => {
-  const resposta = await fetch(`${base}/healthz`);
+  const resposta = await lerHealthz();
   const corpo = await resposta.json();
   assert.ok(corpo.salas >= 1);
 });

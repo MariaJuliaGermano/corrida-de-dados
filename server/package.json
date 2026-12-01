@@ -7,7 +7,8 @@
   "scripts": {
     "dev": "node --watch src/index.js",
     "start": "node src/index.js",
-    "test": "node --test \"test/**/*.test.js\""
+    "test": "node --test \"test/**/*.test.js\"",
+    "test:contrato": "node --test test/multiplayer.test.js"
   },
   "dependencies": {
     "express": "^5.1.0",
