@@ -16,6 +16,7 @@
     "build": "npm run build -w client",
     "start": "npm start -w server",
     "test": "npm test -w server",
+    "test:contrato": "npm run test:contrato -w server",
     "lint": "eslint . && sh scripts/verificar-sem-dom.sh"
   },
   "devDependencies": {
