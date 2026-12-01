@@ -135,8 +135,13 @@ test('dois clientes criam/entram na sala e jogam uma corrida completa', { timeou
     const daVez = porId[estado.vez];
     const outro = daVez === ana ? bruno : ana;
 
-    // Quem não é da vez é recusado pelo servidor.
-    const recusada = await pedir(outro, 'jogo:rolar');
+    // Quem não é da vez é recusado pelo servidor. Contra um backend externo, a trava
+    // da animação anterior pode ainda estar ativa por alguns ms: espera ela acabar.
+    let recusada = await pedir(outro, 'jogo:rolar');
+    for (let tentativa = 0; tentativa < 50 && /Aguarde a jogada anterior/.test(recusada.erro ?? ''); tentativa++) {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      recusada = await pedir(outro, 'jogo:rolar');
+    }
     assert.equal(recusada.ok, false);
     assert.match(recusada.erro, /Não é a sua vez/);
 

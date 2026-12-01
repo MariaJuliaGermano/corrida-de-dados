@@ -5,7 +5,6 @@ import corrida.config.Propriedades;
 import corrida.log.Registrador;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.context.ConfigurableApplicationContext;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -33,7 +32,8 @@ public class Aplicacao {
     aplicacao.addInitializers(contexto ->
         contexto.getBeanFactory().registerSingleton("propriedades", propriedades));
 
-    ConfigurableApplicationContext contexto = aplicacao.run(args);
-    System.exit(SpringApplication.exit(contexto));
+    // O Spring (Tomcat) mantém o processo vivo; o encerramento limpo fica com o
+    // shutdown hook do Spring e com o ServidorSocket ao receber SIGTERM.
+    aplicacao.run(args);
   }
 }
