@@ -21,7 +21,8 @@ Para testar sozinho, abra duas **abas** (ou uma aba normal e uma anônima): cada
 ## Requisitos
 
 - Node.js 22 (`nvm use` lê o `.nvmrc`)
-- Docker (opcional, para testar a imagem do deploy)
+- Java 21, só para `server-java` (`./mvnw verify`). O Docker do Java já traz o JDK na imagem de build.
+- Docker (opcional, para testar as imagens)
 
 ## Comandos
 
@@ -29,6 +30,7 @@ Para testar sozinho, abra duas **abas** (ou uma aba normal e uma anônima): cada
 npm install        # na raiz (npm workspaces: server e client)
 npm run dev        # servidor (porta 3000, com reload) + Vite (porta 5173, com proxy de /socket.io)
 npm test           # testes do servidor (node:test)
+npm run test:contrato   # a mesma suíte de dois clientes; sem URL_BACKEND sobe o Node
 npm run lint       # ESLint + verificação "sem DOM"
 npm run build      # build de produção do cliente (client/dist)
 npm start          # servidor em modo produção, servindo o build na porta 3000
@@ -36,6 +38,50 @@ npm start          # servidor em modo produção, servindo o build na porta 3000
 
 Em desenvolvimento, abra **http://localhost:5173**. Depois de `npm run build && npm start`, abra **http://localhost:3000**.
 Para jogar com outro computador na mesma rede, use o IP da sua máquina (ex.: `http://192.168.0.10:3000`).
+
+## Trocar de backend pela URL
+
+O mesmo front fala com o Node ou com o Java. A única diferença é `VITE_URL_BACKEND`. Sem ela, o socket continua na mesma origem (proxy do Vite para o Node na porta 3000).
+
+| Backend | HTTP `/healthz` | Socket.IO |
+|---|---|---|
+| Node | `http://localhost:3000/healthz` | mesma origem, porta 3000 |
+| Java | `http://localhost:8080/healthz` | `http://localhost:9092` |
+
+O Java está em `server-java/` (Java 21, Spring Boot 3, Socket.IO na biblioteca netty-socketio 2.0.14). Os eventos, os campos e as regras são os do Node. Detalhes na seção 14 de [`docs/PLANO.md`](docs/PLANO.md).
+
+PowerShell, contra o Java local:
+
+```powershell
+$env:VITE_URL_BACKEND = "http://localhost:9092"
+npm run dev -w client
+```
+
+Bash:
+
+```bash
+VITE_URL_BACKEND=http://localhost:9092 npm run dev -w client
+```
+
+Os dois juntos, em container:
+
+```bash
+docker compose up --build
+# Node em :3000, Java em :8080 (healthz) e :9092 (socket)
+```
+
+Contrato: os dois backends têm de passar na mesma suíte. Primeiro suba os containers (`docker compose up --build`). No PowerShell, troque `VAR=valor` por `$env:VAR="valor";`.
+
+```bash
+cd server-java && ./mvnw verify          # precisa de Java 21
+curl http://localhost:8080/healthz       # {"status":"ok",...}
+curl http://localhost:3000/healthz
+URL_BACKEND=http://localhost:3000 npm run test:contrato
+URL_BACKEND=http://localhost:9092 npm run test:contrato
+docker compose stop java                 # o processo sai em menos de 10 s
+```
+
+`URL_HEALTHZ` é opcional. Com o socket na porta 9092 a suíte procura o `/healthz` na 8080. O teste de vez pulada espera o `TEMPO_DESCONEXAO_MS` do servidor (20 s no padrão).
 
 ## Docker (critério de pronto do deploy, seção 9.5)
 

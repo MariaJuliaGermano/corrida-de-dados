@@ -33,7 +33,7 @@
 - Escalar para várias instâncias.
 
 **Premissas:**
-- O professor não exige uma linguagem específica no backend.
+- A AV1 exige um segundo backend, com o mesmo comportamento do primeiro. O professor não fixou a linguagem desse segundo backend; a escolha desta dupla é **Java 21 + Spring Boot 3** com Socket.IO (seção 14). O primeiro backend continua em Node.js.
 - A troca de "nomes na URL" (U1) por "criar ou entrar em sala com código" é aceitável.
 - Uma única instância do servidor é suficiente. Os dados de partida podem se perder em caso de reinício.
 
@@ -103,6 +103,7 @@ corrida-de-dados/   (github.com/MariaJuliaGermano/corrida-de-dados)
 │   │   ├── socket/eventos.js handlers
 │   │   └── validacao.js
 │   └── test/
+├── server-java/            Segundo backend, Java 21 + Spring Boot 3 (seção 14)
 └── client/
     ├── vite.config.js        proxy de /socket.io para o servidor em desenvolvimento
     └── src/
@@ -204,7 +205,8 @@ Todas são lidas **apenas** em `server/src/config.js`, com valor padrão e valid
 | `MAX_SALAS` | `100` | Limite de salas simultâneas (proteção da instância) |
 | `APP_VERSION` | `dev` | Versão ou SHA do commit, injetado no build e exibido em `/healthz` |
 
-- **O cliente não precisa de variável de ambiente:** ele conecta o Socket.IO na mesma origem (`io()` sem URL). Em desenvolvimento, o proxy do Vite repassa `/socket.io` para `localhost:3000`.
+- **O cliente, no deploy do Node, não precisa de variável de ambiente:** ele conecta o Socket.IO na mesma origem (`io()` sem URL). Em desenvolvimento, o proxy do Vite repassa `/socket.io` para `localhost:3000`. Para apontar o mesmo build ao segundo backend, a única variável é `VITE_URL_BACKEND` (seção 14). Vazia, o comportamento continua o de mesma origem.
+- **`PORT_SOCKET`** não é lida pelo Node. Ela existe só no backend Java (seção 14).
 - **A aplicação não tem nenhum segredo.** Se algum dia tiver, ele entra só por variável de ambiente e é registrado no `.env.example` com um placeholder (`<SEGREDO>`).
 
 ### 9.2 Requisitos da aplicação
@@ -338,3 +340,58 @@ GitHub Actions ──push da imagem──▶ GHCR ◀──docker compose pull�
 2. Proteger a `master` e adicionar o Heitor como colaborador.
 3. O Heitor começa pela etapa 1. A Maria Julia revisa o PR do `Dockerfile` e do `.env.example`.
 4. Confirmar os preços atuais na AWS Pricing Calculator antes de criar a instância.
+
+---
+
+## 14. Segundo backend (AV1)
+
+O primeiro backend continua sendo o da seção 2: **Node.js 22 + Express + Socket.IO**, uma porta, mesma origem. Esta seção não muda regra de jogo, nome de evento nem o comportamento do Node. Ela acrescenta um segundo processo, em outra linguagem, que responde o mesmo contrato. O front é publicado duas vezes a partir do mesmo commit; a única diferença entre os builds é `VITE_URL_BACKEND`.
+
+### 14.1 Decisões
+
+| # | Decisão | Escolha |
+|---|---|---|
+| J1 | Pasta | `server-java/` |
+| J2 | Linguagem e framework | **Java 21 + Spring Boot 3** |
+| J3 | Tempo real | **Socket.IO**, biblioteca `com.corundumstudio.socketio:netty-socketio` **2.0.14** (testada com o `socket.io-client` 4.8.1 do front) |
+| J4 | Build | Maven, com o Maven Wrapper (`server-java/mvnw`) commitado |
+| J5 | Portas | Spring (Tomcat) em `PORT` (padrão **8080**) só com `GET /healthz`. netty-socketio em `PORT_SOCKET` (padrão **9092**), caminho `/socket.io` |
+| J6 | Front | `client/src/socket.js` usa `io(import.meta.env.VITE_URL_BACKEND \|\| undefined, { transports })`. Variável vazia = mesma origem, como hoje |
+| J7 | Prova | A suíte `server/test/multiplayer.test.js` roda contra o Node e contra o Java (`npm run test:contrato`) |
+| J8 | Imagem | `server-java/Dockerfile`, usuário não root, `EXPOSE 8080 9092`, `HEALTHCHECK` em `/healthz`, menos de 350 MB |
+
+O que esta seção **não** muda no Node: regras, eventos, campos, textos de erro, `bloqueadoAte`, tempos de desconexão e de limpeza, código de sala, limites de 2 a 4 pilotos e `MAX_SALAS`. O jogador continua sendo a sessão do socket, nunca um id enviado pelo cliente.
+
+### 14.2 Variáveis
+
+Lidas só em `server-java/src/main/java/corrida/config/Propriedades.java`, com padrão e validação. Nomes iguais aos do Node, mais `PORT_SOCKET`.
+
+| Variável | Padrão Java | Papel |
+|---|---|---|
+| `PORT` | `8080` | HTTP, só `/healthz` |
+| `PORT_SOCKET` | `9092` | Socket.IO. **Não existe no Node.** |
+| `HOST` | `0.0.0.0` | As duas portas |
+| `CORS_ORIGIN` | *(vazio)* | Lista separada por vírgula. Vazia = qualquer origem (desenvolvimento) |
+| `LOG_LEVEL` | `info` | `debug`, `info`, `warn` ou `error` |
+| `TEMPO_DESCONEXAO_MS` | `20000` | Igual ao Node |
+| `TEMPO_LIMPEZA_SALA_MS` | `300000` | Igual ao Node |
+| `MAX_SALAS` | `100` | Igual ao Node |
+| `APP_VERSION` | `dev` | Vai no `/healthz` |
+
+`GET /healthz` responde `200` com o mesmo JSON do Node: `{ "status": "ok", "versao", "uptime", "salas" }`. Logs em stdout, uma linha JSON por evento, sem token. No `SIGTERM`, avisa os clientes, para o Socket.IO e o Spring e sai em até 10 s.
+
+### 14.3 Deploy (para a Maria Julia)
+
+O front estático sai duas vezes do mesmo commit:
+
+- `jogo-node.<dominio>` com `VITE_URL_BACKEND=https://api-node.<dominio>`
+- `jogo-java.<dominio>` com `VITE_URL_BACKEND=https://api-java.<dominio>`
+
+Não há host fixo no código. O caminho do Socket.IO é sempre `/socket.io`.
+
+Nos containers, atrás do Caddy:
+
+- `api-node.<dominio>` → container Node na porta `3000` (imagem do `Dockerfile` da raiz)
+- `api-java.<dominio>` → `/socket.io/*` na porta `9092` e `/healthz` na porta `8080` (imagem de `server-java/Dockerfile`)
+
+`infra/` e `.github/workflows/deploy.yml` continuam com a Maria Julia. O `ci.yml` ganhou um job que roda `./mvnw verify`, faz o `docker build` do Java e executa o contrato contra essa imagem.
